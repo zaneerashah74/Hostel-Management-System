@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HMS — Checkout / Vacate</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'DM Sans', sans-serif; background: #0a0f1e; }
+    h1,h2,h3,.font-display { font-family: 'Syne', sans-serif; }
+    .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .45s ease forwards; }
+    .student-card { cursor: pointer; transition: all .2s; }
+    .student-card:hover { background: rgba(255,255,255,0.07); }
+    .student-card.selected { border-color: rgba(244,63,94,0.5); background: rgba(244,63,94,0.05); }
+  </style>
+</head>
+<body class="min-h-screen text-white">
+
+  <div class="fixed inset-0 pointer-events-none">
+    <div class="absolute top-0 right-1/4 w-96 h-96 bg-rose-600/8 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/4 w-96 h-96 bg-blue-600/8 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="fixed top-0 left-0 h-full w-64 glass border-r border-white/5 z-20 flex flex-col">
+    <div class="p-6 border-b border-white/5">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-500 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <div>
+          <div class="font-display font-800 text-sm text-white tracking-wide">HMS Portal</div>
+          <div class="text-xs text-white/30">PAF-IAST Hostel</div>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 p-4 space-y-1">
+      <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/50 hover:text-white hover:bg-white/5 text-sm font-medium transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="rooms.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/50 hover:text-white hover:bg-white/5 text-sm font-medium transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        Room Management
+      </a>
+      <a href="allocation.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/50 hover:text-white hover:bg-white/5 text-sm font-medium transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        Student Allocation
+      </a>
+      <a href="checkout.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-500/15 text-blue-400 text-sm font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Checkout / Vacate
+      </a>
+    </nav>
+    <div class="p-4 border-t border-white/5">
+      <div class="flex items-center gap-3 px-3 py-2">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-emerald-400 flex items-center justify-center text-xs font-bold">A</div>
+        <div><div class="text-sm font-medium text-white">Admin</div><div class="text-xs text-white/30">Hostel Manager</div></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="ml-64 p-8 relative z-10">
+    <div class="mb-8">
+      <h1 class="font-display text-3xl font-bold text-white">Checkout / Vacate</h1>
+      <p class="text-white/40 text-sm mt-1">Process student departures and room vacations</p>
+    </div>
+
+    <div class="grid grid-cols-3 gap-6">
+      <!-- Student List -->
+      <div class="col-span-1">
+        <div class="glass rounded-2xl p-5 fade-up">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display font-bold text-white text-base">Current Residents</h2>
+            <span class="text-xs text-white/30">87 total</span>
+          </div>
+          <div class="relative mb-4">
+            <svg class="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" placeholder="Search student…" oninput="filterStudents(this.value)" class="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-sm text-white placeholder-white/20 focus:outline-none focus:border-blue-400 transition-colors"/>
+          </div>
+          <div id="studentList" class="space-y-2 max-h-[calc(100vh-300px)] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Checkout Form -->
+      <div class="col-span-2 space-y-4">
+        <!-- No selection state -->
+        <div id="noSelection" class="glass rounded-2xl p-10 text-center fade-up" style="animation-delay:.15s;opacity:0">
+          <div class="w-14 h-14 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          </div>
+          <p class="text-white/30 text-sm">Select a student from the list to process checkout</p>
+        </div>
+
+        <!-- Checkout Form (shown when student selected) -->
+        <div id="checkoutForm" class="hidden space-y-4">
+          <!-- Student Summary -->
+          <div id="studentSummary" class="glass rounded-2xl p-5"></div>
+
+          <!-- Checkout Details -->
+          <div class="glass rounded-2xl p-6">
+            <h2 class="font-display font-bold text-white mb-5">Checkout Details</h2>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-sm text-white/50 mb-1.5 block">Checkout Date *</label>
+                <input type="date" id="checkoutDate" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-400 transition-colors"/>
+              </div>
+              <div>
+                <label class="text-sm text-white/50 mb-1.5 block">Reason *</label>
+                <select id="reason" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-400 transition-colors">
+                  <option value="" class="bg-gray-900">Select Reason</option>
+                  <option class="bg-gray-900">End of Semester</option>
+                  <option class="bg-gray-900">Graduation</option>
+                  <option class="bg-gray-900">Transfer</option>
+                  <option class="bg-gray-900">Personal / Family</option>
+                  <option class="bg-gray-900">Academic Suspension</option>
+                  <option class="bg-gray-900">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="mt-4">
+              <label class="text-sm text-white/50 mb-1.5 block">Additional Notes</label>
+              <textarea rows="3" placeholder="Any remarks about condition of room, dues, etc." class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-blue-400 transition-colors resize-none"></textarea>
+            </div>
+          </div>
+
+          <!-- Checklist -->
+          <div class="glass rounded-2xl p-6">
+            <h2 class="font-display font-bold text-white mb-4">Departure Checklist</h2>
+            <div class="space-y-3" id="checklist">
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="w-4 h-4 rounded accent-rose-500"/>
+                <span class="text-sm text-white/70 group-hover:text-white transition-colors">Room key returned</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="w-4 h-4 rounded accent-rose-500"/>
+                <span class="text-sm text-white/70 group-hover:text-white transition-colors">Room inspected for damage</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="w-4 h-4 rounded accent-rose-500"/>
+                <span class="text-sm text-white/70 group-hover:text-white transition-colors">All dues cleared (canteen, laundry, etc.)</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="w-4 h-4 rounded accent-rose-500"/>
+                <span class="text-sm text-white/70 group-hover:text-white transition-colors">Security deposit refund processed</span>
+              </label>
+              <label class="flex items-center gap-3 cursor-pointer group">
+                <input type="checkbox" class="w-4 h-4 rounded accent-rose-500"/>
+                <span class="text-sm text-white/70 group-hover:text-white transition-colors">Exit interview completed</span>
+              </label>
+            </div>
+          </div>
+
+          <button onclick="processCheckout()" class="w-full py-3.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-medium text-sm transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7"/></svg>
+            Process Checkout
+          </button>
+        </div>
+
+        <!-- Success state -->
+        <div id="checkoutSuccess" class="hidden glass rounded-2xl p-10 text-center border border-emerald-500/20">
+          <div class="w-16 h-16 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-8 h-8 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <h2 class="font-display text-2xl font-bold text-white mb-2">Checkout Complete</h2>
+          <p class="text-white/40 text-sm mb-6" id="checkoutSuccessMsg">Student has been successfully checked out.</p>
+          <button onclick="resetCheckout()" class="bg-blue-500 hover:bg-blue-400 text-white px-6 py-3 rounded-xl text-sm font-medium transition-colors">Process Another</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkout History -->
+    <div class="glass rounded-2xl p-6 mt-6 fade-up" style="animation-delay:.3s;opacity:0">
+      <h2 class="font-display font-bold text-white mb-5">Checkout History</h2>
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="text-white/30 text-xs uppercase tracking-widest">
+            <th class="text-left pb-3 font-normal">Student</th>
+            <th class="text-left pb-3 font-normal">Room</th>
+            <th class="text-left pb-3 font-normal">Department</th>
+            <th class="text-left pb-3 font-normal">Check-in</th>
+            <th class="text-left pb-3 font-normal">Check-out</th>
+            <th class="text-left pb-3 font-normal">Reason</th>
+            <th class="text-left pb-3 font-normal">Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-white/5">
+          <tr class="hover:bg-white/3"><td class="py-3 text-white">Omar Sheikh</td><td class="py-3 text-white/50">B-219</td><td class="py-3 text-white/50">CS</td><td class="py-3 text-white/40">Jan 15, 2025</td><td class="py-3 text-white/40">Apr 28, 2025</td><td class="py-3 text-white/50">End of Semester</td><td class="py-3"><span class="text-xs bg-white/5 text-white/40 px-2 py-1 rounded-full">Vacated</span></td></tr>
+          <tr class="hover:bg-white/3"><td class="py-3 text-white">Hina Baig</td><td class="py-3 text-white/50">C-108</td><td class="py-3 text-white/50">EE</td><td class="py-3 text-white/40">Sep 2, 2024</td><td class="py-3 text-white/40">Apr 20, 2025</td><td class="py-3 text-white/50">Graduation</td><td class="py-3"><span class="text-xs bg-white/5 text-white/40 px-2 py-1 rounded-full">Vacated</span></td></tr>
+          <tr class="hover:bg-white/3"><td class="py-3 text-white">Usman Ali</td><td class="py-3 text-white/50">A-210</td><td class="py-3 text-white/50">MBA</td><td class="py-3 text-white/40">Feb 1, 2025</td><td class="py-3 text-white/40">Apr 15, 2025</td><td class="py-3 text-white/50">Transfer</td><td class="py-3"><span class="text-xs bg-white/5 text-white/40 px-2 py-1 rounded-full">Vacated</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <script>
+    const residents = [
+      {name:'Ahmed Khan',id:'2021-CS-45',room:'A-101',dept:'Computer Science',since:'Jan 15, 2025',type:'Single'},
+      {name:'Sara Malik',id:'2022-EE-12',room:'B-204',dept:'Electrical Eng.',since:'Jan 15, 2025',type:'Double'},
+      {name:'Bilal Raza',id:'2023-ME-08',room:'C-312',dept:'Mechanical Eng.',since:'Feb 1, 2025',type:'Triple'},
+      {name:'Fatima Noor',id:'2021-BA-31',room:'A-115',dept:'Business Admin.',since:'Feb 1, 2025',type:'Single'},
+      {name:'Zara Ali',id:'2022-CS-67',room:'B-118',dept:'Computer Science',since:'Feb 10, 2025',type:'Double'},
+      {name:'Hassan Mir',id:'2023-EE-22',room:'C-201',dept:'Electrical Eng.',since:'Mar 1, 2025',type:'Single'},
+      {name:'Ayesha Qureshi',id:'2021-MT-14',room:'A-305',dept:'Mathematics',since:'Mar 5, 2025',type:'Triple'},
+      {name:'Imran Butt',id:'2022-ME-45',room:'B-310',dept:'Mechanical Eng.',since:'Mar 10, 2025',type:'Double'},
+    ];
+
+    let selectedStudent = null;
+
+    function renderStudents(list){
+      document.getElementById('studentList').innerHTML = list.map((s,i)=>`
+        <div class="student-card glass rounded-xl p-3 ${selectedStudent&&selectedStudent.id===s.id?'selected':''}" onclick="selectStudent(${residents.indexOf(s)})">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500/50 to-purple-500/50 flex items-center justify-center text-xs font-bold text-white">${s.name[0]}</div>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-white truncate">${s.name}</div>
+              <div class="text-xs text-white/40">${s.room} · ${s.type}</div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectStudent(idx){
+      selectedStudent = residents[idx];
+      document.getElementById('noSelection').classList.add('hidden');
+      document.getElementById('checkoutSuccess').classList.add('hidden');
+      document.getElementById('checkoutForm').classList.remove('hidden');
+      document.getElementById('studentSummary').innerHTML = `
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500/30 to-purple-500/30 flex items-center justify-center text-xl font-bold text-white font-display">${selectedStudent.name[0]}</div>
+          <div class="flex-1">
+            <div class="font-display text-lg font-bold text-white">${selectedStudent.name}</div>
+            <div class="text-sm text-white/50">${selectedStudent.id} · ${selectedStudent.dept}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-medium text-white">${selectedStudent.room}</div>
+            <div class="text-xs text-white/40">${selectedStudent.type} Room</div>
+            <div class="text-xs text-white/30 mt-1">Since ${selectedStudent.since}</div>
+          </div>
+        </div>
+      `;
+      renderStudents(residents);
+    }
+
+    function filterStudents(q){
+      const filtered = residents.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())||s.room.toLowerCase().includes(q.toLowerCase()));
+      renderStudents(filtered);
+    }
+
+    function processCheckout(){
+      const date = document.getElementById('checkoutDate').value;
+      const reason = document.getElementById('reason').value;
+      if(!date||!reason){ alert('Please fill checkout date and reason.'); return; }
+      document.getElementById('checkoutForm').classList.add('hidden');
+      document.getElementById('checkoutSuccess').classList.remove('hidden');
+      document.getElementById('checkoutSuccessMsg').textContent = `${selectedStudent.name} has been checked out from Room ${selectedStudent.room}.`;
+    }
+
+    function resetCheckout(){
+      selectedStudent = null;
+      document.getElementById('checkoutSuccess').classList.add('hidden');
+      document.getElementById('noSelection').classList.remove('hidden');
+      renderStudents(residents);
+    }
+
+    renderStudents(residents);
+  </script>
+</body>
+</html>

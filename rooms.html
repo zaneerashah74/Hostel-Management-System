@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HMS — Room Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'DM Sans', sans-serif; background: #0a0f1e; }
+    h1,h2,h3,.font-display { font-family: 'Syne', sans-serif; }
+    .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(12px); }
+    .room-card { transition: all .2s ease; cursor: pointer; }
+    .room-card:hover { transform: translateY(-3px); background: rgba(255,255,255,0.07); }
+    .room-card.occupied { border-color: rgba(16,185,129,0.3); }
+    .room-card.available { border-color: rgba(59,130,246,0.3); }
+    .room-card.maintenance { border-color: rgba(245,158,11,0.3); }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+    .fade-up { animation: fadeUp .45s ease forwards; }
+  </style>
+</head>
+<body class="min-h-screen text-white">
+
+  <div class="fixed inset-0 pointer-events-none">
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <div class="fixed top-0 left-0 h-full w-64 glass border-r border-white/5 z-20 flex flex-col">
+    <div class="p-6 border-b border-white/5">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-500 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <div>
+          <div class="font-display font-800 text-sm text-white tracking-wide">HMS Portal</div>
+          <div class="text-xs text-white/30">PAF-IAST Hostel</div>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 p-4 space-y-1">
+      <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/50 hover:text-white hover:bg-white/5 text-sm font-medium transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Dashboard
+      </a>
+      <a href="rooms.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-blue-500/15 text-blue-400 text-sm font-medium">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+        Room Management
+      </a>
+      <a href="allocation.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/50 hover:text-white hover:bg-white/5 text-sm font-medium transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        Student Allocation
+      </a>
+      <a href="checkout.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/50 hover:text-white hover:bg-white/5 text-sm font-medium transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        Checkout / Vacate
+      </a>
+    </nav>
+    <div class="p-4 border-t border-white/5">
+      <div class="flex items-center gap-3 px-3 py-2">
+        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-emerald-400 flex items-center justify-center text-xs font-bold">A</div>
+        <div><div class="text-sm font-medium text-white">Admin</div><div class="text-xs text-white/30">Hostel Manager</div></div>
+      </div>
+    </div>
+  </div>
+
+  <main class="ml-64 p-8 relative z-10">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="font-display text-3xl font-bold text-white">Room Management</h1>
+        <p class="text-white/40 text-sm mt-1">View and manage all hostel rooms</p>
+      </div>
+      <button onclick="document.getElementById('addRoomModal').classList.remove('hidden')" class="flex items-center gap-2 bg-blue-500 hover:bg-blue-400 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Add Room
+      </button>
+    </div>
+
+    <!-- Filter + Search Bar -->
+    <div class="glass rounded-2xl p-4 mb-6 flex items-center gap-4 fade-up">
+      <div class="flex-1 relative">
+        <svg class="w-4 h-4 text-white/30 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="searchInput" placeholder="Search by room number or block…" oninput="filterRooms()" class="w-full bg-white/5 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-white/30 focus:outline-none focus:border-blue-400 transition-colors"/>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="filterByStatus('all')" id="btn-all" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium bg-blue-500/20 text-blue-400 transition-all">All (120)</button>
+        <button onclick="filterByStatus('occupied')" id="btn-occupied" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium text-white/50 hover:bg-white/5 transition-all">Occupied (87)</button>
+        <button onclick="filterByStatus('available')" id="btn-available" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium text-white/50 hover:bg-white/5 transition-all">Available (33)</button>
+        <button onclick="filterByStatus('maintenance')" id="btn-maintenance" class="filter-btn px-4 py-2 rounded-xl text-sm font-medium text-white/50 hover:bg-white/5 transition-all">Maintenance (3)</button>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="flex gap-5 mb-5 text-xs text-white/40">
+      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>Occupied</span>
+      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-400 inline-block"></span>Available</span>
+      <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>Maintenance</span>
+    </div>
+
+    <!-- Rooms Grid -->
+    <div id="roomsGrid" class="grid grid-cols-6 gap-3 fade-up" style="animation-delay:.15s;opacity:0"></div>
+
+    <!-- Room Detail Panel -->
+    <div id="roomDetail" class="hidden fixed right-0 top-0 h-full w-80 glass border-l border-white/10 z-30 p-6 overflow-y-auto">
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="font-display font-bold text-white text-lg" id="detailTitle">Room Detail</h2>
+        <button onclick="document.getElementById('roomDetail').classList.add('hidden')" class="text-white/30 hover:text-white transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </main>
+
+  <!-- Add Room Modal -->
+  <div id="addRoomModal" class="hidden fixed inset-0 z-50 flex items-center justify-center">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="document.getElementById('addRoomModal').classList.add('hidden')"></div>
+    <div class="glass relative rounded-2xl p-8 w-full max-w-md z-10 border border-white/10">
+      <h2 class="font-display text-xl font-bold text-white mb-6">Add New Room</h2>
+      <div class="space-y-4">
+        <div>
+          <label class="text-sm text-white/50 mb-1.5 block">Room Number</label>
+          <input type="text" placeholder="e.g. A-201" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-white/20 focus:outline-none focus:border-blue-400 transition-colors"/>
+        </div>
+        <div>
+          <label class="text-sm text-white/50 mb-1.5 block">Block</label>
+          <select class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-400 transition-colors">
+            <option value="" class="bg-gray-900">Select Block</option>
+            <option value="A" class="bg-gray-900">Block A</option>
+            <option value="B" class="bg-gray-900">Block B</option>
+            <option value="C" class="bg-gray-900">Block C</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm text-white/50 mb-1.5 block">Room Type</label>
+          <select class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-400 transition-colors">
+            <option value="" class="bg-gray-900">Select Type</option>
+            <option value="single" class="bg-gray-900">Single</option>
+            <option value="double" class="bg-gray-900">Double</option>
+            <option value="triple" class="bg-gray-900">Triple</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm text-white/50 mb-1.5 block">Floor</label>
+          <select class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-blue-400 transition-colors">
+            <option value="" class="bg-gray-900">Select Floor</option>
+            <option value="1" class="bg-gray-900">1st Floor</option>
+            <option value="2" class="bg-gray-900">2nd Floor</option>
+            <option value="3" class="bg-gray-900">3rd Floor</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex gap-3 mt-6">
+        <button onclick="document.getElementById('addRoomModal').classList.add('hidden')" class="flex-1 py-3 rounded-xl border border-white/10 text-white/50 text-sm hover:bg-white/5 transition-all">Cancel</button>
+        <button onclick="alert('Room added successfully!');document.getElementById('addRoomModal').classList.add('hidden')" class="flex-1 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-sm font-medium transition-all">Add Room</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const rooms = [];
+    const blocks = ['A','B','C'];
+    const types = ['Single','Double','Triple'];
+    const statuses = ['occupied','occupied','occupied','available','available','maintenance'];
+    const students = ['Ahmed Khan','Sara Malik','Bilal Raza','Fatima Noor','Omar Sheikh','Zara Ali','Hassan Mir','Ayesha Qureshi'];
+
+    for(let b of blocks){
+      for(let i=1;i<=40;i++){
+        const status = statuses[Math.floor(Math.random()*statuses.length)];
+        rooms.push({
+          id:`${b}-${String(i).padStart(3,'0')}`,
+          block: b,
+          type: types[Math.floor(Math.random()*types.length)],
+          floor: Math.ceil(i/15),
+          status,
+          student: status==='occupied'? students[Math.floor(Math.random()*students.length)] : null,
+          since: status==='occupied'? 'Jan 2025' : null
+        });
+      }
+    }
+
+    let currentFilter = 'all';
+    let searchTerm = '';
+
+    function renderRooms(){
+      const grid = document.getElementById('roomsGrid');
+      const filtered = rooms.filter(r=>{
+        const matchStatus = currentFilter==='all' || r.status===currentFilter;
+        const matchSearch = r.id.toLowerCase().includes(searchTerm) || (r.student&&r.student.toLowerCase().includes(searchTerm));
+        return matchStatus && matchSearch;
+      });
+      grid.innerHTML = filtered.map(r=>`
+        <div class="room-card glass ${r.status} rounded-xl p-3 text-center" onclick="showDetail('${r.id}')">
+          <div class="w-2.5 h-2.5 rounded-full mx-auto mb-2 ${r.status==='occupied'?'bg-emerald-400':r.status==='available'?'bg-blue-400':'bg-amber-400'}"></div>
+          <div class="text-xs font-medium text-white">${r.id}</div>
+          <div class="text-xs text-white/30 mt-0.5">${r.type[0]}</div>
+        </div>
+      `).join('');
+    }
+
+    function showDetail(id){
+      const r = rooms.find(x=>x.id===id);
+      document.getElementById('detailTitle').textContent = `Room ${r.id}`;
+      document.getElementById('detailContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="glass rounded-xl p-4 text-center">
+            <div class="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center ${r.status==='occupied'?'bg-emerald-500/20':r.status==='available'?'bg-blue-500/20':'bg-amber-500/20'}">
+              <svg class="w-7 h-7 ${r.status==='occupied'?'text-emerald-400':r.status==='available'?'text-blue-400':'text-amber-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
+            </div>
+            <div class="font-display text-xl font-bold text-white">${r.id}</div>
+            <span class="text-xs px-2.5 py-1 rounded-full mt-2 inline-block ${r.status==='occupied'?'bg-emerald-400/10 text-emerald-400':r.status==='available'?'bg-blue-400/10 text-blue-400':'bg-amber-400/10 text-amber-400'}">${r.status.charAt(0).toUpperCase()+r.status.slice(1)}</span>
+          </div>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between"><span class="text-white/40">Block</span><span class="text-white">Block ${r.block}</span></div>
+            <div class="flex justify-between"><span class="text-white/40">Type</span><span class="text-white">${r.type}</span></div>
+            <div class="flex justify-between"><span class="text-white/40">Floor</span><span class="text-white">${r.floor}${r.floor===1?'st':r.floor===2?'nd':'rd'} Floor</span></div>
+            ${r.student?`<div class="flex justify-between"><span class="text-white/40">Occupant</span><span class="text-white">${r.student}</span></div>`:''}
+            ${r.since?`<div class="flex justify-between"><span class="text-white/40">Since</span><span class="text-white">${r.since}</span></div>`:''}
+          </div>
+          ${r.status==='available'?`<a href="allocation.html" class="block w-full mt-4 py-3 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-sm font-medium text-center transition-colors">Assign Student</a>`:''}
+          ${r.status==='occupied'?`<a href="checkout.html" class="block w-full mt-4 py-3 rounded-xl border border-rose-500/30 text-rose-400 text-sm font-medium text-center hover:bg-rose-500/10 transition-colors">Process Checkout</a>`:''}
+        </div>
+      `;
+      document.getElementById('roomDetail').classList.remove('hidden');
+    }
+
+    function filterByStatus(s){
+      currentFilter = s;
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('bg-blue-500/20','text-blue-400'));
+      document.querySelectorAll('.filter-btn').forEach(b=>b.classList.add('text-white/50'));
+      const btn = document.getElementById(`btn-${s}`);
+      btn.classList.add('bg-blue-500/20','text-blue-400');
+      btn.classList.remove('text-white/50');
+      renderRooms();
+    }
+
+    function filterRooms(){
+      searchTerm = document.getElementById('searchInput').value.toLowerCase();
+      renderRooms();
+    }
+
+    renderRooms();
+  </script>
+</body>
+</html>
